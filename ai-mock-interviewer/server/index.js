@@ -61,12 +61,12 @@ app.post("/api/start", async (req, res) => {
     const history = [];
 
     const response = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b", reasoning_effort: "low",
       messages: [
         { role: "system", content: getSystemPrompt(role, jd) },
         { role: "user", content: "Please start the interview." }
       ],
-      max_tokens: 300,
+      max_tokens: 2000,
     });
 
     const aiMessage = response.choices[0].message.content;
@@ -91,12 +91,12 @@ app.post("/api/answer", async (req, res) => {
     session.history.push({ role: "user", content: answer });
 
     const response = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b", reasoning_effort: "low",
       messages: [
         { role: "system", content: getSystemPrompt(session.role, session.jd) },
         ...session.history
       ],
-      max_tokens: 400,
+      max_tokens: 2000,
     });
 
     const aiMessage = response.choices[0].message.content;
@@ -125,11 +125,11 @@ app.post("/api/feedback", async (req, res) => {
     const realHistory = session.history.filter(m => m.content !== "Please start the interview.");
 
     const response = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-120b", reasoning_effort: "low",
       messages: [
         { role: "user", content: getFeedbackPrompt(session.role, realHistory) }
       ],
-      max_tokens: 1000,
+      max_tokens: 2000,
     });
 
     const raw = response.choices[0].message.content.trim();
